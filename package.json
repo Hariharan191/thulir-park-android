@@ -1,0 +1,21 @@
+{
+  "name": "thulir-park-android",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "web": "node scripts/build-web.mjs",
+    "sync": "npm run web && cap sync android",
+    "open": "cap open android"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capgo/capacitor-social-login": "^9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}
