@@ -1,7 +1,7 @@
 {
   "appId": "com.thulirpark.app",
   "appName": "Thulir Park",
-  "webDir": "www",
+  "webDir": "dist",
   "android": {
     "allowMixedContent": false
   },

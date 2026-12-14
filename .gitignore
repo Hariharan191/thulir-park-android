@@ -1,3 +1,5 @@
 node_modules
-www
-web-src
+dist
+.env.local
+.env.*.local
+coverage

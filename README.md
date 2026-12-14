@@ -6,35 +6,36 @@ Thulir Park is split into three repositories:
 |---|---|
 | [thulir-park-api](https://github.com/Hariharan191/thulir-park-api) | ASP.NET Core (.NET 10) API: Google sign-in, JWT, Excel storage, paging |
 | [thulir-park-web](https://github.com/Hariharan191/thulir-park-web) | React website (the games) |
-| [thulir-park-android](https://github.com/Hariharan191/thulir-park-android) | Android app (Capacitor) that packages the website |
+| [thulir-park-android](https://github.com/Hariharan191/thulir-park-android) | Standalone Android app (React + Capacitor), its own copy of the games |
 
-This repo holds the Capacitor Android project. The app's screens are the website from
-`thulir-park-web`, built and copied into `www/` at build time, so the games are written once.
+This repo is a complete, standalone Android app: the React screens and games live in `src/`,
+and Capacitor packages them into a native app in `android/`. It does not need the web repo to build.
+It talks to the same API (`thulir-park-api`) as the website.
 
-On Android, sign-in uses native Google sign-in (`@capgo/capacitor-social-login`), because Google blocks its
+Sign-in uses native Google sign-in (`@capgo/capacitor-social-login`), because Google blocks its
 web sign-in page inside app WebViews. The app sends the Google ID token to the API, same as the website.
+
+## Project layout
+
+```
+src/                 React app (games, pages, API client)  — tests: npm test
+index.html, vite.config.js
+capacitor.config.json
+android/             Native Android project (open in Android Studio)
+```
 
 ## Build locally
 
-Requires Node.js 24+, Android Studio (with SDK) and JDK 21. Clone both repos side by side:
-
-```
-projects/
-  thulir-park-web/
-  thulir-park-android/
-```
+Requires Node.js 24+, Android Studio (with SDK) and JDK 21.
 
 ```bash
-# in thulir-park-web: point the app at your API
-cp .env.android.example .env.android.local   # http://10.0.2.2:5080 = your PC from the emulator
-
-# in thulir-park-android
+cp .env.example .env.local    # API at http://10.0.2.2:5080 = your PC from the emulator
 npm install
-npm run sync      # builds ../thulir-park-web in android mode, copies it to www/, runs cap sync
-npm run open      # opens Android Studio, then Run ▶
+npm run sync                  # builds src/ into dist/ and copies it into android/
+npm run open                  # opens Android Studio, then Run ▶
 ```
 
-Use `WEB_DIR=/path/to/thulir-park-web npm run sync` if the web repo is somewhere else.
+`npm run dev` previews the screens in a browser at http://localhost:5174 (use the developer sign-in there).
 
 For a real phone, point `VITE_API_URL` at an HTTPS address of your deployed API.
 Plain HTTP is only allowed to `10.0.2.2`/`localhost` (`android/app/src/main/res/xml/network_security_config.xml`).
@@ -46,9 +47,9 @@ Plain HTTP is only allowed to `10.0.2.2`/`localhost` (`android/app/src/main/res/
 
 ## CI/CD
 
-`.github/workflows/ci-cd.yml` checks out this repo and `thulir-park-web`, builds the website, runs `cap sync`,
-builds a debug APK and uploads it as an artifact. It runs on every push here, and by hand from the Actions tab
-(pick a web branch) after the website changes.
+`.github/workflows/ci-cd.yml` runs on every push and pull request: `npm ci`, tests, build, `cap sync`,
+then builds a debug APK and uploads it as an artifact (open the run in the Actions tab to download it).
 
-* Repository **variables**: `VITE_API_URL`, `VITE_GOOGLE_CLIENT_ID`.
-* If `thulir-park-web` is **private**, add a secret `WEB_REPO_TOKEN`: a fine-grained GitHub token with read-only *Contents* access to that repo.
+Repository **variables**: `VITE_API_URL`, `VITE_GOOGLE_CLIENT_ID`.
+
+The games are a copy of the ones in `thulir-park-web`. When you change a game in one repo, copy the change to the other.
